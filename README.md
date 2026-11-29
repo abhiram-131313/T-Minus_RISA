@@ -1,13 +1,13 @@
 # T-Minus: sponsorship growth center for a Chennai college fest
 
 RISA Labs Growth APM assignment, Challenge B (sponsorship cash collected before the festival).
-Submitted by **[PERSONALIZE: your name, roll number]**.
+Submitted by **Lakshmi Abhiram Kannapu**, IIT Madras.
 
 | Deliverable | Where |
 |---|---|
-| Part 1: three slides (PDF) | [PERSONALIZE: attach the exported PDF or link] |
-| Part 2: working product | [PERSONALIZE: your deployed link, e.g. https://t-minus-yourname.vercel.app] |
-| Code | this repository |
+| Part 1: three slides (PDF) | https://drive.google.com/file/d/1mT41KrhuZ8IvdsXL9MvwtUUIKmgWISVX/view?usp=drive_link |
+| Part 2: working product | https://t-minus-risa.vercel.app/ |
+| Code | https://github.com/abhiram-131313/T-Minus_RISA |
 
 **The strategy in one line.** Last season the sponsorship team ran its funnel front to back: cold lists first, payment last. It signed 24 partners, every one through a warm route, and the data cannot say how much cash it collected. The plan runs the funnel backwards (payment terms first, old accounts before new ones, the introduction before the pitch) to put **₹27.3 lakh in the bank before the gates open** (base) and **₹49.4 lakh** (stretch).
 
@@ -17,7 +17,7 @@ Words used throughout: *L* = lakh = ₹1,00,000. *Last season* = the CampusFest 
 
 ## 1. Run it
 
-**Hosted.** Open the deployed link. Nothing to install. The copilot works if the server has a model key (section 2).
+**Hosted.** Open https://t-minus-risa.vercel.app/. Nothing to install. The copilot works if the server has a model key (section 2).
 
 **On your machine** (Node 20 or later, no dependencies needed to run):
 
@@ -47,7 +47,7 @@ python3 tests/e2e.py       # 53 browser checks (needs Playwright and Chrome)
 5. Smoke test:
    - Open `<your link>/api/llm`. It should show `{"configured":true,"provider":"gemini","model":"gemini-3.5-flash"}`.
    - In the app, ask the copilot the three questions in section 3, step 3.
-   - If a model name is rejected, set `LLM_MODEL` in Vercel to a model listed in Google AI Studio. The proxy also falls back through `LLM_FALLBACK_MODELS` on its own. [VERIFY: Gemini model names and free-tier limits change; check the current list before submitting.]
+   - If a model name is rejected, set `LLM_MODEL` in Vercel to a model listed in Google AI Studio. The proxy also falls back through `LLM_FALLBACK_MODELS` on its own. Gemini model names and free-tier limits change over time, so this is the first thing to check if the copilot stops answering.
 
 The key never reaches the browser: the page calls `/api/llm`, which adds the key and forwards the request. Any OpenAI-compatible provider works instead of Gemini (see `.env.example`).
 
@@ -72,15 +72,17 @@ Changes persist in the browser (reload the page to check). *Data > Export worksp
 
 **The company.** RISA Labs builds an AI operating system for oncology operations, sold to US cancer clinics, health systems, specialty pharmacies and infusion networks; it announced an $11.1M Series A in January 2026, co-led by Cencora Ventures and Optum Ventures ([press release](https://www.biospace.com/press-releases/risa-labs-closes-11-1m-series-a-to-scale-ai-operating-system-for-oncology-nationwide), [Entrepreneur India](https://india.entrepreneur.com/news-and-trends/healthtech-startup-risa-labs-secures-usd-111-mn-in-funding/501916)). Its control panel, BOSS Console, is described as giving institutions configuration and traceability for audit.
 
-**Why I picked Challenge B.** This is my inference, not something RISA has said. A company selling to institutions lives on a funnel of accounts, meetings, proposals, signatures and collections, and sponsorship is the closest campus analogue to that. The product's two strictest habits come from the same reading: the copilot never states a number it cannot trace to the data, and it never changes a record without a person confirming. I could not find RISA's pricing model or how its growth team is organised. [VERIFY before the interview: anything about RISA you plan to say out loud.]
+**Why Challenge B.** This is an inference, not something RISA has said. A company selling to institutions lives on a funnel of accounts, meetings, proposals, signatures and collections, and sponsorship is the closest campus analogue to that. The product's two strictest habits come from the same reading: the copilot never states a number it cannot trace to the data, and it never changes a record without a person confirming. I could not find RISA's pricing model or how its growth team is organised.
 
-**Why Chennai.** [PERSONALIZE: one or two sentences on what you did at Saarang.] Saarang at IIT Madras reports an expected footfall of over 80,000 across five days ([PIB release, January 2026](https://pib.gov.in/PressReleasePage.aspx?PRID=2211817)), so the city has a proven market for fest sponsorship. The dataset shows every signed deal coming through a warm route, and the IIT Madras alumni network is densest in Chennai's mobility and software companies. The trade-off is that fewer national marketing budgets are decided in Chennai than in Mumbai. [VERIFY: name two or three Chennai-based brands you could actually reach through alumni; I have not listed any because I cannot confirm your routes.]
+**Why Chennai.** I volunteered in Saarang's hospitality and PR team in my first year at IIT Madras, so the one large fest I have seen from the inside is a Chennai one. Saarang reports an expected footfall of over 80,000 across five days ([PIB release, January 2026](https://pib.gov.in/PressReleasePage.aspx?PRID=2211817)), so the city has a proven market for fest sponsorship. The dataset shows every signed deal coming through a warm route, and the IIT Madras alumni network is at its densest in Chennai. The trade-off is that fewer national marketing budgets are decided in Chennai than in Mumbai.
+
+**What I saw at Saarang, and how it shapes the plan.** Sponsors there more often offer in-kind support than cash, though cash deals do happen. This is a volunteer's observation, not a figure. It is the reason the target counts cash only, the reason "cash, not in-kind" is a gate before any proposal, and the reason I treat the stretch case's 95% cash share as the hardest number in the model to reach.
 
 **How the dataset maps to the city.** The dataset is fictional and names no city. I treat it as last season at a Chennai campus fest with 2,050 verified external visitors. That is a much smaller fest than Saarang, and the target is sized to the dataset, not to Saarang.
 
 **Outside benchmarks used (two, both flagged).**
-- Renewal. A study of more than 5,800 sponsorships models renewal as the measure of sponsor return (Jensen, [arXiv:2305.09473](https://arxiv.org/abs/2305.09473v1)). I use 68% as the stretch renewal rate, taken from that paper's first-year renewal figure, and 50% as the base because a student team turns over every year. [VERIFY: confirm the 68% figure in the paper's results before quoting it; the paper covers large sports properties, not college fests.]
-- Payment terms. Indian law caps the agreed credit period for payments to micro and small suppliers at 45 days, 15 without a written agreement (MSMED Act, section 15; [Parliament answer](https://eparlib.sansad.in/bitstream/123456789/2982875/1/AU91_b4t7y1.pdf)). A student fest is not such a supplier, so a sponsor's standard vendor terms can be longer. That is the reason Bet 1 writes the terms into the contract. The 30-day lag in the model is my assumption. [VERIFY with the institute's accounts office: how sponsors actually pay, and the GST and TDS treatment of sponsorship receipts. Neither is modelled.]
+- Renewal. A study of more than 5,800 sponsorships models renewal as the measure of sponsor return (Jensen, [arXiv:2305.09473](https://arxiv.org/abs/2305.09473v1)). I use 68% as the stretch renewal rate, my reading of that paper's first-year renewal figure, and 50% as the base because a student team turns over every year. The paper covers large sports properties, not college fests, so I treat 68% as an upper bound and an assumption, not a benchmark for this fest.
+- Payment terms. Indian law caps the agreed credit period for payments to micro and small suppliers at 45 days, 15 without a written agreement (MSMED Act, section 15; [Parliament answer](https://eparlib.sansad.in/bitstream/123456789/2982875/1/AU91_b4t7y1.pdf)). A student fest is not such a supplier, so a sponsor's standard vendor terms can be longer. That is the reason Bet 1 writes the terms into the contract. The 30-day lag in the model is my assumption. How sponsors actually pay a student fest, and the GST and TDS treatment of sponsorship receipts, are not modelled and would need the institute's accounts office.
 
 ## 5. Data sources and rules
 
@@ -177,7 +179,7 @@ The model is running code (`src/planner.js`), shown in *Plan > Target model*. So
 | 5 | Category auction with a closing date (deadline before chase) | ₹0 | ₹5.94L | 0.25 | 3 | ₹0 | 0.00 | Deprioritise |
 | | **Total** | **₹27.30L** | **₹49.42L** | | **26** | **₹93,000** | | |
 
-Budget lines are my estimates [VERIFY against real quotes]: Bet 2, printed results reports and two partner visits; Bet 3, one alumni and partner evening plus thank-you gifts for connectors; Bet 4, a payment-gateway account and a one-page site.
+Budget lines are my own estimates, not quotes: Bet 2, printed results reports and two partner visits; Bet 3, one alumni and partner evening plus thank-you gifts for connectors; Bet 4, a payment-gateway account and a one-page site.
 
 **Dependencies and overlap.** Bet 1 ranks first on leverage, not size: it only moves money that bets 2 and 3 sign. Bets 2 and 3 share the same closers and the 120 meeting slots. Bet 4 is priced below the smallest partnership signed (₹35,000) so it cannot undercut one. Bet 5 excludes renewing partners, because a price fight with them would put Bet 2 at risk.
 
@@ -212,7 +214,7 @@ A single page (`index.html`, about 2.7 MB, self-contained) and one serverless fu
 | `src/importer.js` | Reads a workbook with the same sheets, so changed data can be loaded. |
 | `src/ai/` | The copilot: standing instructions (`prompt.js`), ten tools (`tools.js`), and the tool-calling loop for three connections (`agent.js`). |
 | `src/ui/` | Screens: Overview, Campaigns, Pipeline, Plan, Work, Data, the date ruler and the copilot panel. Preact, no framework build step beyond bundling. |
-| `api/llm.js` | The proxy that keeps the model key on the server. |
+| `api/llm.js` | The proxy that keeps the model key on the server. It asks the model for a low reasoning level (`LLM_THINKING`, default `low`), cuts off any attempt that runs long, and falls back to the next model, so a slow model produces a clear message instead of a host timeout. |
 | `scripts/` | `build_seed.py` turns the workbook into `data/seed.json`; `reference.py` is an independent pandas calculation used by the tests; `build.mjs` bundles the page. |
 
 **How the copilot stays grounded.**
@@ -223,9 +225,15 @@ A single page (`index.html`, about 2.7 MB, self-contained) and one serverless fu
 
 ## 11. Tools used, and what was reused, modified and verified
 
-**AI assistance.** I built this with Claude (Anthropic), model Claude Fable 5.2, in the Claude app on [PERSONALIZE: your plan, e.g. Pro or Max]. Claude wrote the code, and the first drafts of the slides and this README, from my prompts and the two datasets. [PERSONALIZE: say what you directed, checked and changed yourself, for example "I chose Challenge B and Chennai, set every assumption in section 7, reran the tests, and deployed it". Only claim what you did.]
+**AI assistance.** I built this with Claude (Anthropic), model Claude Fable 5.2, in the Claude app on the Max plan. Claude wrote the code, did the data analysis, and wrote the first drafts of the slides and this README. I did not write the code by hand.
 
-**Inside the product.** The deployed copilot uses Google's Gemini API (free tier) through `api/llm.js`; hosting is Vercel's free plan. [PERSONALIZE: confirm both after you deploy.]
+**What I contributed.**
+- *The brief and the standards.* I set the working rules Claude followed: diagnose what the task tests before solving it, never invent a fact, label every assumption, and keep to the format limits. I also asked for an unconventional answer that challenges the usual order of work, which is where the "run the funnel backwards" framing of the five bets comes from.
+- *Ground truth from Saarang.* Chennai, and the insistence on cash over in-kind, come from what I saw as a Saarang volunteer (section 4).
+- *Review and redesign.* I rejected the first versions of slides 1 and 3 as too dense, and had them rebuilt so that data and assumptions sit in separate columns and each scale, change and stop rule has its own cell.
+- *Deployment and live testing.* I set up the repository, the Vercel project and the Gemini key, and tested the copilot on the live link. That testing surfaced a 60-second server timeout that the build tests had missed; the proxy now limits model reasoning and cuts off slow calls (see `api/llm.js`).
+
+**Inside the product.** The deployed copilot uses Google's Gemini API on the free tier, through `api/llm.js`; hosting is Vercel's free plan.
 
 **Libraries, reused as published and unmodified.** Preact 10.29 and htm 3.1 (interface), sql.js 1.17 (SQLite compiled to JavaScript), SheetJS xlsx 0.18.5 (workbook import and export), esbuild 0.25 (bundling), the Archivo typeface from Google Fonts. For testing: Node's test runner, Playwright with Chrome, and pandas for the reference calculation. No starter template and no code from an earlier project.
 
@@ -233,7 +241,7 @@ A single page (`index.html`, about 2.7 MB, self-contained) and one serverless fu
 - Headline numbers were computed three ways and compared on 17 dates across the season: an independent pandas script, the JavaScript engine, and the SQL layer (`tests/reference.json`, `tests/engine.test.mjs`, `tests/sql.test.mjs`).
 - 53 unit tests and 53 browser checks pass. The browser checks cover edits updating the analytics, persistence across a reload, reset to original, confirm-before-save, phone width, and the copilot loop.
 - The copilot's instructions and tools were cold-tested on 22 questions, including changed data, a past date, calculations and unanswerable questions, by a separate Claude session given only what the model in the app sees. All answers with a known ground truth matched. The friction it reported was fixed (a date leak in one context block, undefined terms, duplicate task proposals).
-- **Not verified from the build environment:** a live call to Gemini. The environment had no outbound access to Google, so the Gemini wire format was tested against a local stand-in written from Google's documentation (`tests/mock_llm.mjs`). The smoke test in section 2 closes this gap. [PERSONALIZE: once you have run it, replace this bullet with the date and the result.]
+- **Gemini, live.** The build environment had no outbound access to Google, so the Gemini wire format was first tested against a local stand-in written from Google's documentation (`tests/mock_llm.mjs`). After deployment I tested the copilot on the live link on 30 November 2026. The first attempt hit Vercel's 60-second function limit; after the proxy fix it answered. I have not measured answer times or run the full 22-question set against Gemini.
 
 ## 12. Known limitations
 
@@ -242,14 +250,10 @@ A single page (`index.html`, about 2.7 MB, self-contained) and one serverless fu
 - **No spend data.** Cost per meeting and cost per partner stay blank until someone enters spend.
 - **Attribution is observational.** Warm routes may convert better because warmer brands choose them, not because the route causes the result.
 - **Saved per browser.** Changes live in the browser's storage. There are no accounts and no shared database; two people see the same data only by exporting and importing a workspace file.
-- **The copilot depends on an outside model.** Free-tier quotas and model names change. If the model is unavailable the dashboard still works and the copilot says why.
-- **A public link with a server key can be used by anyone who finds it.** The proxy throttles each caller, but rotate the key after the review. [VERIFY that your Gemini key is on the free tier with no billing attached.]
+- **The copilot depends on an outside model.** Free-tier quotas and model names change, and free-tier answers can be slow: a question that needs several look-ups can take half a minute or more. If the model is unavailable the dashboard still works and the copilot says why.
+- **A public link with a server key can be used by anyone who finds it.** The proxy throttles each caller, and the key is on Gemini's free tier with no billing attached, so the worst case is the quota running out. I will rotate the key after the review.
 - **The projection for the season in progress is simple:** stage odds on open deals plus the recent rate of new opportunities.
 - **The importer expects the supplied workbook's sheet and column names.**
 - **Page weight.** The SQLite engine is the plain-JavaScript build, chosen because it runs where WebAssembly is blocked; it makes the page 2.7 MB and the first query slower.
 - **Light theme only; built for a laptop.** It works at phone width, densely.
 - **Tax and contracts are out of scope.** GST, TDS and the wording of a sponsorship contract need the institute's finance office.
-
-## 13. Everything marked [VERIFY] or [PERSONALIZE]
-
-Search this file and the slides for the two tags before submitting. Nothing tagged should reach the reviewer.
