@@ -33,8 +33,10 @@ function throttled(req) {
 }
 
 async function readBody(req) {
+  if (Buffer.isBuffer(req.body)) return JSON.parse(req.body.toString('utf8') || '{}');
   if (req.body && typeof req.body === 'object') return req.body;
   if (typeof req.body === 'string') return JSON.parse(req.body || '{}');
+  if (req.readableEnded || req.complete) return {}; // the host already consumed the stream: do not wait on it
   const chunks = []; let size = 0;
   for await (const c of req) { size += c.length; if (size > MAX_BODY_BYTES) throw new Error('Request too large.'); chunks.push(c); }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
@@ -65,25 +67,53 @@ export default async function handler(req, res) {
   const order = pinned ? [pinned] : cfg.models;
   let last = { status: 502, message: 'No model answered.' };
 
+  // Time limits: the host stops a function at 60 s and shows its own error page, so every attempt
+  // is cut off earlier and answered with a message the app can show.
+  const started = Date.now();
+  const BUDGET_MS = Number(process.env.LLM_BUDGET_MS || 52_000);
+  const ATTEMPT_MS = Number(process.env.LLM_ATTEMPT_MS || (pinned ? 48_000 : 24_000));
+  // Less model "thinking" per step: the app does the arithmetic with tools, so long reasoning only adds delay.
+  const thinking = String(process.env.LLM_THINKING || 'low').toLowerCase();
+  const withThinking = (b) => (cfg.provider !== 'gemini' || thinking === 'off' || (b.generationConfig && b.generationConfig.thinkingConfig))
+    ? b : { ...b, generationConfig: { ...(b.generationConfig || {}), thinkingConfig: { thinkingLevel: thinking } } };
+
+  const call = async (model, payloadBody, ms) => {
+    const signal = AbortSignal.timeout(ms);
+    const upstream = cfg.provider === 'gemini'
+      ? await fetch(`${GEMINI_BASE()}/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify(payloadBody), signal })
+      : await fetch(`${cfg.baseUrl}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.key}` }, body: JSON.stringify({ ...payloadBody, model }), signal });
+    const text = await upstream.text();
+    let message = text.slice(0, 400);
+    if (!upstream.ok) { try { const j = JSON.parse(text); message = (j.error && (j.error.message || j.error.status)) || message; } catch { /* keep the raw text */ } }
+    return { ok: upstream.ok, status: upstream.status, text, message };
+  };
+
   for (const model of order) {
+    const left = BUDGET_MS - (Date.now() - started);
+    if (left < 3000) break;
+    const ms = Math.min(ATTEMPT_MS, left);
     try {
-      const upstream = cfg.provider === 'gemini'
-        ? await fetch(`${GEMINI_BASE()}/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': cfg.key }, body: JSON.stringify(body) })
-        : await fetch(`${cfg.baseUrl}/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${cfg.key}` }, body: JSON.stringify({ ...body, model }) });
-      const text = await upstream.text();
-      if (upstream.ok) {
-        let data; try { data = JSON.parse(text); } catch { data = null; }
+      let r = await call(model, withThinking(body), ms);
+      // A model that does not accept the thinking setting gets the request again without it.
+      if (!r.ok && r.status === 400 && /thinking/i.test(r.message)) {
+        const left2 = BUDGET_MS - (Date.now() - started);
+        if (left2 > 3000) r = await call(model, body, Math.min(ATTEMPT_MS, left2));
+      }
+      if (r.ok) {
+        let data; try { data = JSON.parse(r.text); } catch { data = null; }
         if (data) return send(res, 200, { model, data });
         last = { status: 502, message: 'The model returned something that was not JSON.' };
         continue;
       }
-      let message = text.slice(0, 400);
-      try { const j = JSON.parse(text); message = (j.error && (j.error.message || j.error.status)) || message; } catch { /* keep the raw text */ }
-      last = { status: upstream.status, message };
+      last = { status: r.status, message: r.message };
       // Try the next model only for "this model is unavailable" answers, never mid-turn.
-      if (pinned || ![404, 429, 500, 503].includes(upstream.status)) break;
+      if (pinned || ![404, 429, 500, 503].includes(r.status)) break;
     } catch (e) {
-      last = { status: 502, message: `Could not reach the model provider: ${e.message}` };
+      const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+      last = timedOut
+        ? { status: 504, message: `The model (${model}) took longer than ${Math.round(ms / 1000)} seconds to answer. Ask again; if it keeps happening, set LLM_MODEL to a faster model.` }
+        : { status: 502, message: `Could not reach the model provider: ${e.message}` };
+      if (pinned) break;
     }
   }
   return send(res, last.status, { error: { message: last.message, status: last.status } });
