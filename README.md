@@ -1,7 +1,7 @@
 # T-Minus: sponsorship growth center for a Chennai college fest
 
 RISA Labs Growth APM assignment, Challenge B (sponsorship cash collected before the festival).
-Submitted by **Lakshmi Abhiram Kannapu**, IIT Madras.
+Submitted by **Lakshmi Abhiram Kannapu**, BE22B025, IIT Madras.
 
 | Deliverable | Where |
 |---|---|
