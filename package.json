@@ -1,0 +1,23 @@
+{
+  "name": "t-minus-growth-center",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "T-Minus: sponsorship growth center for CampusFest (RISA Growth APM assignment, Challenge B)",
+  "scripts": {
+    "bundle": "node scripts/build.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "python3 tests/e2e.py"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "htm": "^3.1.1",
+    "preact": "^10.26.0",
+    "sql.js": "^1.13.0",
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
